@@ -146,6 +146,9 @@ table.kv td:first-child{background:var(--panel);font-weight:600;width:260px}
 .closing h2{font-size:28px;font-weight:600;color:var(--paper)}
 .closing .pull{background:rgba(255,255,255,.06);border-left:3px solid var(--orange);padding:18px 22px;margin:0;font-size:17px;line-height:1.6;font-weight:600;color:var(--paper)}
 .closing p.body{margin:0;font-size:16px;line-height:1.65;color:#DCE3EA;max-width:880px}
+.reel{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:center}
+@media (max-width:760px){.reel{grid-template-columns:1fr}}
+.reel video{display:block;width:100%;aspect-ratio:9/16;background:#000;border:1px solid var(--blue)}
 </style>
 </head>
 <body>
@@ -177,7 +180,7 @@ table.kv td:first-child{background:var(--panel);font-weight:600;width:260px}
     <figure class="hero-shot"><img src="img/title-menu.jpg" alt="Rollin' Bones main menu: a saloon dice table with the game's sign, a ROLL button and three Lucky Number slots" width="1280" height="720"></figure>
     <div class="actions">
       <a class="btn" href="https://zly198.itch.io/rollin-bones" target="_blank" rel="noopener">Play on itch.io (browser or Windows)</a>
-      <a class="btn ghost" href="#game">Read the breakdown</a>
+      <a class="btn ghost" href="#reel">Watch it play</a>
     </div>
   </header>
 
@@ -200,6 +203,14 @@ table.kv td:first-child{background:var(--panel);font-weight:600;width:260px}
           <div><b>PAIR</b><span>The same number twice in a row: the second shot hits for +50%.</span></div>
           <div><b>THREE OF A KIND</b><span>Three in a row: fires its lucky effect even on an unlucky face.</span></div>
           <div><b>STRAIGHT</b><span>Five rising numbers: max roll, and the shot ricochets to three enemies.</span></div>
+        </div>
+        <div class="reel" id="reel">
+          <video src="img/gameplay-cut.mp4" poster="img/gameplay-cut-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="22-second gameplay cut of Rollin' Bones: arena rounds, the King fight and the RUN WON card"></video>
+          <div>
+            <h3 class="bl mono">The run in 22 seconds</h3>
+            <p style="margin:0 0 12px">The gameplay cut I made for socials: lucky shots and combo popups across three rounds, toppling the Stacks, bringing down the King, and the RUN WON card.</p>
+            <p class="note" style="margin:0">Captured from the jam build. Vertical, made for phones.</p>
+          </div>
         </div>
         <div class="gal">
           <figure><img src="img/lucky-shot.jpg" alt="First-person view: a lucky face lands on a Rival in the casino arena and pops a LUCKY! 24 damage number" loading="lazy" width="1280" height="720"><figcaption>A lucky face lands: the popup says why the hit was big</figcaption></figure>
