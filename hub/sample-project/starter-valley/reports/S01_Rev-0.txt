@@ -1,0 +1,38 @@
+01 Boundary and topographic survey
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: a licensed land surveyor (RPLS in Texas). What it feeds: every sheet. The boundary is
+the property line, and the topo is the existing ground (EG) surface that grading is measured against.
+
+Tract: Tract A, Starter Valley Subdivision (fictional), 11.25 acres gross. Access from Valley Road, public, along the north line (outside the tract).
+
+Coordinates: local site grid, survey feet: N = 10000.00 - z_ft, E = 5000.00 + x_ft, elevation = 41.25 + y_ft. Game x and z are kept beside every point so the game and the survey match.Boundary calls
+
+Line    Bearing    Distance (ft)
+CP-1 to CP-2    N 90°00'00" E    699.91
+CP-2 to CP-3    S 00°00'00" E    699.91
+CP-3 to CP-4    S 90°00'00" W    699.91
+CP-4 to CP-1    N 00°00'00" W    699.91Corners
+
+Corner    Northing (ft)    Easting (ft)    Monument
+CP-1    10349.96    4650.04    5/8 in iron rod found
+CP-2    10349.96    5349.96    5/8 in iron rod found
+CP-3    9650.04    5349.96    5/8 in iron rod set
+CP-4    9650.04    4650.04    concrete monument foundEasements and title exceptions (Schedule B)
+
+Item    What    Width in game m    Effect on design
+B-10    Gas pipeline easement, 50 ft wide, 10 in high-pressure line    11.43    No grading over 1 ft of cut or fill, no structures, crossings need a consent letter
+B-11    Overhead power easement, 15 ft wide along the west line    3.43    No buildings, trees under 15 ft only
+B-12    Right-of-way widening, 10 ft strip along Valley Road (north line)    2.29    Dedicated at platting, so building lines start behind itTopo points
+
+SiteData/due-diligence/topo_points_pnezd.csv is in PNEZD order (point, northing, easting, elevation, description),
+the format Civil 3D and most CAD tools import. Counts by code:
+
+Code    Meaning    Points
+CP    boundary control    4
+BM    benchmark    2
+TOPO    10 m spot grid    256
+EOW    edge of water    78
+
+The full surface is the 1 m grid in SiteData/existing_ground.csv; the spot points are what a field crew would shoot.

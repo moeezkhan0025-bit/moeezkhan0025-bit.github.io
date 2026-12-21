@@ -1,0 +1,15 @@
+03 Soils map
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: the engineer downloads the NRCS Web Soil Survey map. What it feeds: runoff numbers
+for detention and the drainage area map (hydrologic soil group, HSG: A drains best, D worst), and the SWPPP.
+
+Symbol    Map unit    HSG    Acres    %
+RvA    Riverside silty clay, 0-1% slopes, frequently flooded    D    1.88    16.5
+PmA    Pondmuck mucky clay, ponded    D    0.22    2.0
+VcA    Valley clay, 0-2% slopes    D    0.94    8.3
+VcB    Valley clay loam, 2-5% slopes    C    7.91    69.4
+HsC    Hilltop sandy loam, 3-8% slopes    B    0.44    3.9
+
+The cell-by-cell map is SiteData/due-diligence/soils_grid.csv, on the same 1 m grid as the survey.

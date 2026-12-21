@@ -1,0 +1,21 @@
+06 Phase I environmental site assessment (ESA)
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: an environmental professional, following ASTM E1527-21. They read old aerial photos,
+records and databases, walk the site and interview owners. The aim is to find any recognized environmental condition
+(REC), meaning likely contamination. What it feeds: the C&G sheet (what gets removed or plugged), the order of work
+(a REC can hold up grading), and the lender's go-ahead.
+
+Site history (fictional): pasture and a small farmstead from the 1950s on the west hill; the house burned in the 1990s.
+Cattle until 2015, vacant since. No industrial use found in the records.
+
+ID    Type    Finding    Recommended action
+REC-1    REC    Former 500-gallon gasoline tank at the old farmstead. Aboveground tank removed around 1998, stained soil about 10 ft across where it stood. No closure records.    Phase II: four soil borings and one groundwater sample before grading the base.
+DM-1    de minimis    Dumped tires and household debris by the river. About 40 tires and scattered debris on the bank. No staining.    Remove and dispose during clearing and grubbing (C&G sheet note).
+AW-1    other    Abandoned water well at the farmstead. Hand-dug well with a broken cap.    Plug by a licensed well driller during C&G.
+SS-1    other    Old septic tank and drain field. Farmstead septic, no longer used.    Pump, crush and backfill during C&G.
+PT-1    not a REC    Pole-mounted transformer on Valley Road. Labelled non-PCB, no staining.    None.
+
+Conclusion: one REC (REC-1). A limited Phase II is recommended before the player base is graded. Everything else is
+handled on the clearing and grubbing sheet.
