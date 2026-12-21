@@ -1,0 +1,110 @@
+05 Geotechnical report
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: a geotechnical engineer drills borings and tests the soil in a lab.
+What it feeds: mass grading (stripping depth, how steep cut and fill slopes can be, how fill is placed), pad
+design, pavement, and the detention basin (whether it hits groundwater).Terms
+
+- USCS: soil type code. CH is fat (very plastic) clay, CL lean clay, SC clayey sand, SM silty sand, SP clean sand, PT peat, RX rock.
+- PI (plasticity index): how much a clay swells when wet. Over about 30 is trouble.
+- PVR (potential vertical rise): how far the ground could heave under a slab, in inches. Houston practice aims for 1 in or less.Summary
+
+Boring    Where    Groundwater    PVR (in)
+B-1    town shelf centre    18.3 ft    1.3
+B-2    town shelf east, worst clay    18.3 ft    3.0
+B-3    west hill (player base area)    dry to 25 ft    0.0
+B-4    river bank    1.5 ft    0.1
+B-5    likely detention basin, south-east low ground    10.7 ft    0.6
+B-6    isolated pond edge    2.4 ft    1.8
+B-7    south ridge, connecting road    dry to 25 ft    0.4
+B-8    commercial frontage on Valley Road    24.4 ft    1.7Recommendations (dummy)
+
+- Strip 6 in of topsoil across all graded areas, stockpile it for the pond banks and lawns.
+- Town pads (B-1, B-2): fat clay with high PVR. Remove and replace or moisture-condition the top 6 ft to bring PVR to 1 in.
+- Player base (B-3): sand over weathered sandstone at 9 ft. Good bearing, but cuts deeper than 9 ft need a ripper.
+- Pond edge (B-6): peat to 2 ft. Muck it out to firm clay before any fill. Do not build on it.
+- Commercial frontage (B-8): old fill with debris to 6 ft. Remove under buildings and paving.
+- Detention basin (B-5): groundwater at 10.7 ft. Keep the basin bottom above it or plan for a wet pond.
+- River bank (B-4): soft wet clay over loose saturated sand, groundwater at 1.5 ft. Keep fill and pond banks back from the channel.
+- Slopes: 3:1 in sand, 4:1 in clay. Compact fill in 8 in lifts to 95% of standard Proctor.
+- Spread footings 2,000 psf allowable. Pavement: 6 in concrete on 6 in lime-treated subgrade.Boring logs
+
+
+B-1: town shelf centre
+
+Surface 76.25 ft, groundwater 18.3 ft, PVR about 1.3 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+6    CH    Fat clay, stiff, dark gray    45    26
+14    CL    Lean clay, very stiff, tan    22    19
+25    SC    Clayey sand, medium dense    12    15
+
+B-2: town shelf east, worst clay
+
+Surface 76.29 ft, groundwater 18.3 ft, PVR about 3.0 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+10    CH    Fat clay, stiff, slickensided    55    30
+18    CH    Fat clay with calcareous nodules    40    24
+25    CL    Lean clay, very stiff    20    18
+
+B-3: west hill (player base area)
+
+Surface 105.99 ft, groundwater dry to 25 ft, PVR about 0.0 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+4    SM    Silty sand, loose to medium dense        12
+9    SP    Sand, dense, tan        8
+15    RX    Weathered sandstone, hard to excavate        6
+
+B-4: river bank
+
+Surface 52.1 ft, groundwater 1.5 ft, PVR about 0.1 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+8    CL    Lean clay, soft, wet    18    34
+16    SP    Sand, loose, saturated        25
+25    CH    Fat clay, firm    38    27
+
+B-5: likely detention basin, south-east low ground
+
+Surface 64.78 ft, groundwater 10.7 ft, PVR about 0.6 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+5    CL    Lean clay, firm    20    24
+12    SC    Clayey sand, medium dense, wet    14    20
+25    CH    Fat clay, stiff    42    25
+
+B-6: isolated pond edge
+
+Surface 53.37 ft, groundwater 2.4 ft, PVR about 1.8 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+2    PT    Organic clay and peat, very soft        85
+10    CH    Fat clay, soft to firm    48    35
+25    CL    Lean clay, stiff    22    20
+
+B-7: south ridge, connecting road
+
+Surface 91.69 ft, groundwater dry to 25 ft, PVR about 0.4 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+8    CL    Lean clay, very stiff    24    17
+25    SC    Clayey sand, dense    10    12
+
+B-8: commercial frontage on Valley Road
+
+Surface 85.39 ft, groundwater 24.4 ft, PVR about 1.7 in.
+
+To depth (ft)    USCS    Description    PI    Moisture %
+0.5    OL    Topsoil, dark brown, roots        28
+6    CL    Lean clay fill, mixed debris    20    22
+15    CH    Fat clay, stiff    44    26
+25    CL    Lean clay, very stiff    21    18

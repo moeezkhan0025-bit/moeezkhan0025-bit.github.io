@@ -1,0 +1,26 @@
+02 Floodplain and wetlands
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: the civil engineer reads the FEMA flood map; a wetland scientist walks the site and writes
+a delineation, and the Corps of Engineers decides which water is under its control (jurisdictional).
+What it feeds: mass grading limits, detention siting, finished floor elevations, the drainage area map.
+
+Level    Game m    Survey ft
+Normal pool (river)    2.0    50.0
+100-year flood (BFE)    4.5    60.94
+500-year flood    5.5    65.31
+
+Flood zone AE (fictional map panel 0100A). Levels are at mid-site; the river surface falls 0.2% downstream (north to south),
+so it sits 0.16 m higher at the north line and lower at the south line. The isolated west pond is
+not on this river: it holds water at its own level and spills over its rim at 4.62 game m
+(61.46 ft), across the property line, so it drains off site (an edge case for the drainage report). Source: SiteData/site-model/objects.json.
+
+Area    Acres (real)    Why it matters
+River channel below normal pool    0.82    Waters of the US. No fill without a Section 404 permit.
+Isolated pond (west)    0.16    Edge case: not joined to the river, so it may not be jurisdictional. Needs a ruling.
+Wetland fringe (within 0.5 m above pool)    0.26    Potential wetlands. Avoid, or mitigate if filled.
+100-year floodplain    1.88    No net fill. Anything filled must be dug out elsewhere.
+500-year floodplain    2.84    Sets the finished floor rule.
+
+Floodplain storage below the BFE: 14.5 acre-ft. Grading has to keep this number from going down.

@@ -68,6 +68,14 @@ window.HUB_PROJECTS=[
   {id:"halden",name:"Halden Prairie",short:"62 ac, 8 reports",load:function(){return {seed:window.HUB_PROJECT,guides:window.HUB_GUIDES,snaps:null};}},
   {id:"cotton-creek",name:"Cotton Creek Ranch",short:"1,840 ac, 22 documents",pdf:function(f){return "sample-project/cotton-creek/reports/pdf/"+f.doc+"_"+String(f.ver).replace(/ /g,"-")+".pdf";},
    figVars:ccFigVars,
-   load:function(snap){var P=window.HUB_CC;var s=P.project.snapshots.find(function(x){return x.id===snap;})||P.project.snapshots[P.project.snapshots.length-1];return {seed:snapshot(P,s.date),guides:window.HUB_GUIDES_CC,snaps:P.project.snapshots,snap:s};}}
+   load:function(snap){var P=window.HUB_CC;var s=P.project.snapshots.find(function(x){return x.id===snap;})||P.project.snapshots[P.project.snapshots.length-1];return {seed:snapshot(P,s.date),guides:window.HUB_GUIDES_CC,snaps:P.project.snapshots,snap:s};}},
+  // Starter Valley: a toon-scale game site run through due diligence (built by tools/make-starter-valley.py). One snapshot, no guides yet.
+  {id:"starter-valley",name:"Starter Valley",short:"11 ac game site, 8 reports",
+   library:function(){return window.HUB_SV_LIB||null;},
+   site:function(){return window.HUB_SV_SITE||null;},
+   phases:function(){return window.HUB_SV_PHASES||null;},
+   model:function(){return window.HUB_SV_MODEL||null;},
+   outputs:function(){return window.HUB_SV_OUT||null;},
+   load:function(){var P=window.HUB_SV;return {seed:snapshot(P,P.project.snapshots[0].date),guides:[],snaps:null};}}
 ];
 })();

@@ -1,0 +1,35 @@
+07 Utilities and drainage criteria
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: the engineer asks each utility for record maps and a capacity letter, and reads the
+drainage agency's criteria manual. What it feeds: the utility plan, the detention sizing, and finished floors.Existing utilities (all in or along Valley Road unless noted)
+
+- Water: 12 in PVC, Valley Road, south side, 10 ft inside the right-of-way, 60 psi. Hydrants FH-1 and FH-2.
+- Sanitary: 8 in PVC, Valley Road centreline, flowing to lift station LS-1 at MH-3 by the river.
+- Power: overhead 3-phase, west line, inside easement B-11.
+- Gas: 10 in high-pressure transmission, easement B-10, south-west corner, about 4 ft of cover.
+- Storm outfall: the river, east side; normal pool 50.00 ft.
+
+Manhole    Rim (ft)    Invert (ft)    Depth (ft)
+MH-1    80.66    68.66    12.0
+MH-2    66.67    54.67    12.0
+MH-3    56.3    42.3    14.0
+MH-4    74.8    62.8    12.0
+
+Edge case: MH-3 and the lift station sit by the river with the rim below the 100-year flood level. They need watertight
+lids and a raised control panel.Drainage criteria (Valley County Drainage District (fictional, Houston-like))
+
+Storm    24-hour rain (in)
+2yr    5.0
+10yr    8.0
+25yr    10.0
+100yr    13.0
+
+- Detention: 0.50 acre-ft per acre of disturbed area, and post-development peaks no higher than pre-development for 2, 10 and 100 year.
+- Runoff coefficients: roof and pavement 0.9, lawn hsg d 0.35, lawn hsg b 0.2, woods 0.25. Minimum time of concentration 10 min.
+- Rainfall intensity: i = b / (tc + d)^e, i in in/hr, tc in minutes (district rainfall intensity curves, fictional). 2yr: b 61.5, d 15.0, e 0.75; 10yr: b 87.0, d 15.0, e 0.75; 25yr: b 100.0, d 15.0, e 0.75; 100yr: b 118.5, d 15.0, e 0.75.
+- Finished floors: at least 2 ft above the 100-year flood elevation and 1 ft above the 500-year.
+- Floodplain: no net fill below the 100-year flood elevation; every cubic yard filled is dug out elsewhere on site.
+- Ponds: 4:1 or flatter, 6 ft maintenance berm all round.
+- SWPPP (stormwater pollution prevention plan): required, the site disturbs more than 1 acre.

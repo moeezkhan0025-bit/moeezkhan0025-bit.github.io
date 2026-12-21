@@ -1,0 +1,27 @@
+04 Tree survey
+
+Fictional data for Starter Valley, a toon-scale game site. Not for construction.
+
+Who does this in real life: the surveyor tags trees, often with an arborist naming species and health.
+What it feeds: the clearing and grubbing (C&G) sheet, which marks each tree to keep or remove, and the tree mitigation table.
+
+Rules used (fictional, Houston-like): trees 8 in or more across (DBH, diameter at breast height) are protected;
+live oaks 24 in or more are heritage trees; Chinese tallow is invasive and always removed. Each protected inch removed is
+replaced with one inch of new trees.
+
+Status    Trees
+heritage    2
+invasive, remove    7
+not protected    8
+protected    43
+
+Protected and heritage trees total 784 caliper inches, the most mitigation the project could owe.
+
+Edge cases planted:
+
+Tag    Species    DBH (in)    Why
+T-001    Live oak    36    heritage oak on the town shelf edge
+T-002    Pecan    30    old farmstead pecan
+T-003    Loblolly pine    14    inside the gas pipeline easement
+
+All 60 trees are in SiteData/due-diligence/tree_survey.csv.

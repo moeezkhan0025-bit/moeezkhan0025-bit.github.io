@@ -3,7 +3,7 @@
 /* projects come from app/projects.js; data from data/*.js */
 var PSEL;try{PSEL=JSON.parse(localStorage.getItem("hubSel")||"null");}catch(e){}
 PSEL=PSEL||{p:"halden",snap:"final"};
-var PROJ,SEED,VARS,GUIDES,SNAPS,SNAP,KEY,S,REF;
+var PROJ,SEED,VARS,GUIDES,SNAPS,SNAP,KEY,S,REF,LIB,SITE,PHX,MODEL,OUT;
 var ROLES=[{k:"pm",n:"Project manager",tab:"documents"},{k:"eng",n:"Engineer",tab:"findings"},{k:"des",n:"Designer",tab:"findings"}];
 var TODAY=new Date();TODAY.setHours(0,0,0,0);REF=TODAY;
 
@@ -14,7 +14,7 @@ function fresh(){return JSON.parse(JSON.stringify(SEED));}
 function loadProject(pid,snap,keepUi){
   var ui=S?{role:S.role,tab:S.tab}:null;
   PROJ=window.HUB_PROJECTS.find(function(p){return p.id===pid;})||window.HUB_PROJECTS[0];
-  var L=PROJ.load(snap);SEED=L.seed;GUIDES=L.guides;SNAPS=L.snaps;SNAP=L.snap||null;
+  var L=PROJ.load(snap);SEED=L.seed;LIB=PROJ.library?PROJ.library():null;SITE=PROJ.site&&window.HUB_SITE_VIEW?PROJ.site():null;PHX=PROJ.phases&&window.HUB_PHASES_VIEW?PROJ.phases():null;MODEL=PROJ.model&&window.HUB_MODEL_VIEW?PROJ.model():null;OUT=PROJ.outputs?PROJ.outputs():null;GUIDES=L.guides;SNAPS=L.snaps;SNAP=L.snap||null;
   VARS=(SEED.variables||[]).map(function(v){return [v.name,v.value,v.units,v.source];});
   REF=SNAP?new Date(SNAP.date+"T00:00:00"):TODAY;
   KEY="hub3."+PROJ.id+(SNAP?"."+SNAP.id:"");
@@ -22,9 +22,14 @@ function loadProject(pid,snap,keepUi){
   if(!S||!S.findings) S=fresh();
   if(keepUi&&ui){S.role=ui.role;S.tab=ui.tab;}
   S.role=S.role||"pm"; S.tab=S.tab||"documents"; if(S.tab==="calcs")S.tab="guides";
-  if(!GUIDES.some(function(g){return g.id===S.guide;})) S.guide=GUIDES[0].id;
+  if(!GUIDES.some(function(g){return g.id===S.guide;})) S.guide=GUIDES.length?GUIDES[0].id:null;
   if(S.tab==="correspondence"&&!S.correspondence) S.tab="documents";
   if(S.tab==="timeline"&&!SNAPS) S.tab="documents";
+  if(S.tab==="library"&&!LIB) S.tab="documents";
+  if(S.tab==="site"&&!SITE) S.tab="documents";
+  if(S.tab==="phases"&&!PHX) S.tab="documents";
+  if(S.tab==="outputs"&&!OUT) S.tab="documents";
+  S.reviews=S.reviews||{}; S.comments=S.comments||{};
   PSEL={p:PROJ.id,snap:SNAP?SNAP.id:PSEL.snap};try{localStorage.setItem("hubSel",JSON.stringify(PSEL));}catch(e){}
   sel=null;
 }
@@ -69,6 +74,11 @@ function renderLCD(){
 /* ================= TABS ================= */
 var TABS=[
  {k:"documents",n:"Documents",c:function(){return S.docs.length;}},
+ {k:"phases",n:"Phases",show:function(){return !!PHX;},c:function(){var p=S.phases,c=p?p.current:PHX.current;return "P"+c.slice(1);}},
+ {k:"library",n:"Library",show:function(){return !!LIB;},c:function(){return LIB.reports.filter(function(r){return r.received;}).length+LIB.templates.length;}},
+ {k:"site",n:"Site",show:function(){return !!SITE;}},
+ {k:"model",n:"Model",show:function(){return !!MODEL;}},
+ {k:"outputs",n:"Outputs",show:function(){return !!OUT;},c:function(){var n=0;OUT.planSets.sheets.forEach(function(r){if(r.status==="drawn")n++;});return n+"/"+OUT.planSets.sheets.length;}},
  {k:"findings",n:function(){return S.role==="des"?"Constraints":"Findings";},c:function(){return S.role==="des"?designerFindings().length:S.findings.length;}},
  {k:"conflicts",n:"Conflicts",c:function(){var o=S.conflicts.filter(function(c){return c.st==="open";}).length,p=S.conflicts.filter(function(c){return c.st==="proposed";}).length;return o+(p?" +"+p+" to check":"");}},
  {k:"actions",n:"Actions",c:function(){return S.actions.filter(function(a){return a.st!=="done";}).length;}},
@@ -128,6 +138,69 @@ function vDocuments(){
       risks.map(function(f){return '<tr data-f="'+f.id+'"'+(sel===f.id?' class="sel"':'')+'><td class="id">'+f.id+'</td><td>'+esc(f.text)+(openConf(f.id).length?' <span class="flag">conflict</span>':'')+'</td><td>'+esc(D(f.doc).code)+', p. '+f.pg+'</td><td>'+pip(f.st)+'</td></tr>';}).join("")+'</tbody></table></div>';
   }
   return h;
+}
+
+/* Library: every document in one place, with a clean copy to download for review, a blank comment sheet,
+   a review status per report, a discussion thread per report, and the submittal templates. */
+var REVIEW_ST=["Not sent","Out for review","Comments back","Closed"], libOpen=null;
+function dl(f){return '<a class="btn dl" href="https://github.com/moeezkhan0025-bit/site-project-hub/raw/main/'+esc(f.path)+'" target="_blank" rel="noopener">'+esc(f.kind)+' <span class="fmt">'+esc(f.fmt)+'</span></a>';return '<a class="btn dl" href="'+esc(f.path)+'" download>'+esc(f.kind)+' <span class="fmt">'+esc(f.fmt)+'</span></a>';}
+function vLibrary(){
+  var h='<h2>Library</h2><p class="lead">Every document on the project in one place. Download a clean review copy for a party to mark up, with a blank comment sheet to return. Track where each review stands and discuss it here. Templates for the submittals that come next are below.</p>';
+  h+='<h3 class="libh">Reports for review <span class="ct">Phase 0, due diligence</span></h3><div class="scroll"><table class="lib"><thead><tr><th>Code</th><th>Document</th><th>Review by</th><th>Downloads</th><th>Review status</th><th>Discussion</th></tr></thead><tbody>';
+  LIB.reports.forEach(function(r){
+    var d=D(r.doc);if(!d)return;
+    if(!r.received){h+='<tr class="pending"><td class="id">'+esc(d.code)+'</td><td>'+esc(d.title)+'<div class="hint">'+esc(d.author)+'</div></td><td></td><td colspan="3">'+pip("requested")+' <span class="hint">Not received yet. It appears here for review when it arrives.</span></td></tr>';return;}
+    var st=S.reviews[r.doc]||REVIEW_ST[0],key="doc:"+r.doc,cm=S.comments[key]||[];
+    h+='<tr><td class="id">'+esc(d.code)+'</td><td>'+esc(d.title)+'<div class="hint">'+esc(d.author)+', '+esc(r.ver)+', '+r.pages+(r.pages===1?' page':' pages')+'</div></td><td>'+r.reviewers.map(esc).join(", ")+'</td>'+
+      '<td><div class="dls">'+r.files.map(dl).join("")+'</div></td>'+
+      '<td><select data-revst="'+r.doc+'" aria-label="Review status for '+esc(d.code)+'">'+REVIEW_ST.map(function(x){return '<option'+(x===st?" selected":"")+'>'+x+'</option>';}).join("")+'</select></td>'+
+      '<td><button class="btn" data-libdisc="'+r.doc+'" aria-expanded="'+(libOpen===r.doc)+'">'+(cm.length?cm.length+' comment'+(cm.length>1?"s":""):"Discuss")+'</button></td></tr>';
+    if(libOpen===r.doc){
+      h+='<tr class="discrow"><td colspan="6"><div class="ldisc">'+(cm.length?cm.map(function(c){return '<div class="comment"><div class="who">'+esc(c.who)+', '+fmtDate(c.date)+'</div>'+esc(c.text)+'</div>';}).join(""):'<p class="hint">No discussion yet. Note a question for the author, a markup to talk through, or who still owes comments.</p>')+
+        '<textarea id="libc" placeholder="Comment on '+esc(d.code)+' as '+role().n+'" aria-label="New comment"></textarea><button class="btn" data-libadd="'+r.doc+'">Add comment</button></div></td></tr>';
+    }
+  });
+  h+='</tbody></table></div>';
+  h+=rendersBlock("How the Unity sandbox took the site from existing ground to the proposed layout. The full set of plan sheets is in the Outputs tab.");
+  var phases=[];LIB.templates.forEach(function(t){if(phases.indexOf(t.phase)<0)phases.push(t.phase);});
+  h+='<h3 class="libh">Submittal templates <span class="ct">'+LIB.templates.length+'</span></h3><p class="lead">The Houston and Texas approval path in order. The blank template keeps every placeholder for a future job; the Starter Valley draft is filled from the project data. Yellow marks in both still need a person.</p>';
+  phases.forEach(function(ph){
+    h+='<h4 class="libp">'+esc(ph)+'</h4><div class="scroll"><table class="lib"><thead><tr><th>#</th><th>Submittal</th><th>Goes to</th><th>Needs first</th><th>Downloads</th></tr></thead><tbody>'+
+      LIB.templates.filter(function(t){return t.phase===ph;}).map(function(t){return '<tr><td class="id">'+esc(t.num)+'</td><td>'+esc(t.submittal)+'</td><td>'+esc(t.agency)+'</td><td>'+esc(t.needs)+'</td><td><div class="dls">'+t.files.map(dl).join("")+'</div></td></tr>';}).join("")+'</tbody></table></div>';
+  });
+  h+='<h3 class="libh">Trackers</h3>'+LIB.trackers.map(function(t){return '<p>'+esc(t.title)+'</p><div class="dls">'+t.files.map(dl).join("")+'</div>';}).join("");
+  return h+'<p class="disc" style="margin-top:16px">Demonstration tool with a fictional project. Not for construction or professional use.</p>';
+}
+
+/* Outputs: everything the project produces (plan sets, reports and calcs, admin documents), from tools/make-outputs.py */
+var OUT_ST={drawn:["done","Drawn"],draft:["progress","Draft"],planned:["requested","Not started"]};
+function outPip(s){var x=OUT_ST[s]||["requested",s];return '<span class="pip p-'+x[0]+'">'+x[1]+'</span>';}
+/* Before-and-after renders from the Unity sandbox (public grey-box copies), shown in Outputs and the Library */
+function rendersBlock(lead){
+  var R=OUT&&OUT.renders;if(!R||!R.pairs.length)return "";
+  var h='<h3 class="libh">Before and after <span class="ct">Unity renders, sheet '+esc(R.sheet)+'</span></h3><p class="lead">'+esc(lead)+'</p><div class="rpairs">';
+  R.pairs.forEach(function(p){h+='<figure class="rpair"><div class="rimgs"><a href="'+esc(p.before)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(p.before)+'" alt="Existing ground: '+esc(p.caption)+'"></a><a href="'+esc(p.after)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(p.after)+'" alt="Proposed: '+esc(p.caption)+'"></a></div><figcaption><b>'+esc(p.caption)+'</b><span class="hint">Left: existing ground. Right: proposed, '+esc(R.designRevision.split(" (")[0])+'.</span></figcaption></figure>';});
+  if(R.storm)h+='<figure class="rpair"><div class="rimgs one"><a href="'+esc(R.storm)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(R.storm)+'" alt="Proposed site in the 100-year storm"></a></div><figcaption><b>Proposed, 100-year storm</b><span class="hint">River and pond at the 100-year level, detention at design water.</span></figcaption></figure>';
+  return h+'</div><p class="hint">'+esc(R.source)+(R.commit?', sandbox commit '+esc(R.commit):'')+'. Exhibit only: the plan sheets govern. Buildings are grey boxes in this public copy.</p>';
+}
+function vOutputs(){
+  var P=OUT.planSets,h='<h2>Outputs</h2><p class="lead">Everything this project produces, in one register: plan sets, reports and calculations, and admin documents. Each row says its revision, what it is built from, who receives it and where it stands. Nothing here is typed by hand: each file is generated from the design ('+esc(OUT.designRevision)+').</p>';
+  h+='<h3 class="libh">Plan sets <span class="ct">'+esc("Rev "+P.rev[0]+", "+P.rev[2])+'</span></h3><div class="outsets">';
+  P.sets.forEach(function(st){var pc=Math.round(100*st.drawn/st.sheets);
+    h+='<div class="outset"><div class="id">'+esc(st.id)+'</div><b>'+esc(st.name)+'</b><div class="bar"><span style="width:'+pc+'%"></span></div><div class="hint">'+st.drawn+' of '+st.sheets+' sheets drawn</div><div class="hint">Goes to: '+st.recipients.map(esc).join("; ")+'</div></div>';});
+  h+='</div><div class="dls" style="margin:8px 0 12px">'+dl(P.combined)+'</div>';
+  h+=rendersBlock("The same site in the Unity sandbox, before and after the work these sheets describe. Both come from the files the sheets are drawn from, so the game and the plans can't drift apart.");
+  h+='<div class="scroll"><table class="lib"><thead><tr><th>Sheet</th><th>Title</th><th>Sets</th><th>Status</th><th>Revision</th><th>Downloads</th></tr></thead><tbody>'+
+    P.sheets.map(function(r){return '<tr'+(r.status==="planned"?' class="pending"':'')+'><td class="id">'+esc(r.id)+'</td><td>'+esc(r.title)+'</td><td>'+r.sets.map(esc).join(" ")+'</td><td>'+outPip(r.status)+'</td><td>'+esc(r.rev)+'</td><td><div class="dls">'+r.files.map(dl).join("")+'</div></td></tr>';}).join("")+'</tbody></table></div>';
+  h+='<h3 class="libh">Reports and calculations <span class="ct">'+OUT.reports.length+'</span></h3><div class="scroll"><table class="lib"><thead><tr><th>#</th><th>Report</th><th>When</th><th>Built from</th><th>Goes to</th><th>Status</th><th>Downloads</th></tr></thead><tbody>'+
+    OUT.reports.map(function(r){return '<tr'+(r.status==="planned"?' class="pending"':'')+'><td class="id">'+esc(r.id)+'</td><td>'+esc(r.title)+(r.contents?'<div class="hint">'+esc(r.contents)+'</div>':'')+'</td><td>'+esc(r.when)+'</td><td class="hint">'+esc(r.source)+'</td><td>'+r.recipients.map(esc).join("; ")+'</td><td>'+outPip(r.status)+'</td><td><div class="dls">'+r.files.map(dl).join("")+'</div></td></tr>';}).join("")+'</tbody></table></div>';
+  var phs=[];OUT.admin.forEach(function(a){if(phs.indexOf(a.phase)<0)phs.push(a.phase);});
+  h+='<h3 class="libh">Admin documents <span class="ct">'+OUT.admin.length+'</span></h3><p class="lead">Applications, requests, letters and trackers, filled from the project data. Blank templates for a future job are in the Library tab.</p>';
+  phs.forEach(function(ph){
+    h+='<h4 class="libp">'+esc(ph)+'</h4><div class="scroll"><table class="lib"><thead><tr><th>#</th><th>Document</th><th>Goes to</th><th>Needs first</th><th>Status</th><th>Downloads</th></tr></thead><tbody>'+
+      OUT.admin.filter(function(a){return a.phase===ph;}).map(function(a){return '<tr><td class="id">'+esc(a.id)+'</td><td>'+esc(a.title)+'</td><td>'+a.recipients.map(esc).join("; ")+'</td><td>'+esc(a.needs||"")+'</td><td>'+outPip(a.status)+'</td><td><div class="dls">'+a.files.map(dl).join("")+'</div></td></tr>';}).join("")+'</tbody></table></div>';
+  });
+  return h+'<p class="disc" style="margin-top:16px">Demonstration tool with a fictional project. Plan sheets are not sealed and not for construction, permitting or bidding.</p>';
 }
 
 function srcBadge(f){var b="";if(f.src&&f.src!=="answer-key")b+=' <span class="badge">AI '+esc(f.src.replace("run-","run "))+'</span>';if(f.dupOf&&f.st==="unverified")b+=' <span class="badge warnb">possible duplicate</span>';return b;}
@@ -209,6 +282,7 @@ function VV(name){var v=VARS.find(function(x){return x[0]===name;});return v;}
 function linkify(t){return esc(t).replace(/F-[A-Z0-9]+-\d{2}/g,function(m){return F(m)?'<span class="ref" data-f="'+m+'" tabindex="0">'+m+'</span>':m;}).replace(/conflict (C\d)/g,'<span class="ref" data-gotab="conflicts">conflict $1</span>');}
 function guideConf(g){return S.conflicts.filter(function(c){return c.st==="open"&&(g.links.indexOf(c.a)>=0||g.links.indexOf(c.b)>=0);});}
 function vGuides(){
+  if(!GUIDES.length) return '<h2>Design guides</h2><p class="lead">No design guides for '+esc(S.project.name)+' yet. They come once the findings are verified and the grading model exists.</p>';
   var g=GUIDES.find(function(x){return x.id===S.guide;})||GUIDES[0];
   var h='<div class="glayout"><nav class="glist" aria-label="Design guides">'+GUIDES.map(function(x){var n=guideConf(x).length;return '<button class="gbtn" data-guide="'+x.id+'" aria-current="'+(x.id===g.id)+'"><span>'+esc(x.name)+'</span>'+(n?'<span class="cf" title="Open conflicts">'+n+'</span>':'')+'</button>';}).join("")+'</nav><div>';
   h+='<div class="fict"><b>Fictional project.</b> '+esc(S.project.name)+' and every value, criterion, detail number and company in this guide are invented to demonstrate how the tool works. This is not design guidance; real projects follow the governing agency manuals and a licensed engineer.</div>';
@@ -321,8 +395,16 @@ function vAboutCC(){
   h+='<p class="hint" style="margin-top:14px">Try it: switch between the two snapshots at the top, open the Timeline, open a document with several versions, and compare the Pond 2, fault and treatment plant figures in the design guides.</p>';
   return h;
 }
+function vAboutSV(){
+  var h='<div class="fict"><b>Fictional project.</b> Starter Valley is a toon-scale game map. Its reports, companies and every value are invented to test the workflow. Nothing here is design guidance.</div>';
+  h+='<h2>Starter Valley: a game map run through due diligence</h2><p class="lead">The terrain of a game level is treated as a real tract. Its existing-ground grid becomes a survey, and the survey drives every other report, so the game, the reports and this hub agree.</p>';
+  h+='<ol class="pipe-steps"><li><b>Game ground to survey.</b> A 1 m elevation grid of the game site (real size = game x 4/3).</li><li><b>Due-diligence reports.</b> Survey, floodplain and wetlands, soils, trees, geotechnical, Phase I ESA, utilities and drainage criteria, generated from that grid with planted edge cases.</li><li><b>Concept land plan.</b> The developer\'s first layout, written to clash with the reports in realistic ways.</li><li><b>Hub.</b> Findings cite their page and quote and start unverified; conflicts pair the plan against the reports; action items follow the Houston submittal path.</li></ol>';
+  h+='<p class="hint" style="margin-top:14px">Try it: verify findings in the Engineer view, open the Conflicts tab, and check the Actions tab for what is due next.</p>';
+  return h;
+}
 function vAbout(){
   if(PROJ.id==="cotton-creek") return vAboutCC();
+  if(PROJ.id==="starter-valley") return vAboutSV();
   var runs=S.runs||[],cx=S.crosscheck,h='<div class="fict"><b>Fictional project.</b> Halden Prairie, its reports and every value in this tool are invented to demonstrate the workflow. Nothing here is design guidance.</div>';
   h+='<h2>How this tool works</h2><p class="lead">Due-diligence reports arrive from different consultants. AI pulls out what each one says, an engineer checks it, and everyone designs from the same verified list.</p>';
   h+='<ol class="pipe-steps"><li><b>Reports arrive.</b> Eight fictional reports: drainage, two environmental, geotechnical, land plan, traffic, survey and title, utility district.</li><li><b>AI extracts findings.</b> Claude Code reads each report against a checklist for its type and returns findings with a page number and an exact quote.</li><li><b>Validation.</b> A script confirms every quote really appears on its cited page, so nothing invented gets through.</li><li><b>Cross-check.</b> Findings from different reports about the same place or item are paired for a person to compare.</li><li><b>Engineer review.</b> Each AI finding is verified or rejected (duplicate, not a finding, or incorrect) in the Engineer view.</li><li><b>Design.</b> Verified findings feed the design brief, project variables and design guides.</li></ol>';
@@ -371,7 +453,13 @@ function vTimeline(){
   if(hidden) h+='<p class="hint">'+hidden+' later events are hidden in this snapshot. Switch to the final snapshot to see them.</p>';
   return h;
 }
-var VIEWS={correspondence:vCorr,timeline:vTimeline,about:vAbout,documents:vDocuments,findings:vFindings,conflicts:vConflicts,actions:vActions,decisions:vDecisions,variables:vVariables,brief:vBrief,guides:vGuides};
+function siteCtx(){return {site:SITE,S:S,F:F,esc:esc,pip:pip};}
+function phCtx(){return {S:S,phases:PHX,esc:esc,pip:pip,role:role,fmtDate:fmtDate,lib:LIB};}
+function vPhases(){return window.HUB_PHASES_VIEW.html(phCtx());}
+function vSite(){return window.HUB_SITE_VIEW.html(siteCtx());}
+function modelCtx(){return {model:MODEL,S:S,F:F,esc:esc,pip:pip,phases:PHX};}
+function vModel(){return window.HUB_MODEL_VIEW.html(modelCtx());}
+var VIEWS={outputs:vOutputs,phases:vPhases,site:vSite,model:vModel,library:vLibrary,correspondence:vCorr,timeline:vTimeline,about:vAbout,documents:vDocuments,findings:vFindings,conflicts:vConflicts,actions:vActions,decisions:vDecisions,variables:vVariables,brief:vBrief,guides:vGuides};
 function render(){
   $("projName").textContent=S.project.name;document.title=S.project.name+" — Site Development Hub";
   $("projMeta").textContent=S.project.location+", "+S.project.acres+" ac, "+S.project.type.toLowerCase();
@@ -383,6 +471,8 @@ function render(){
   renderLCD();renderTabs();
   $("main").innerHTML=VIEWS[S.tab]();
   renderDrawer();
+  if(window.HUB_SITE_VIEW){if(S.tab==="site")window.HUB_SITE_VIEW.mount(siteCtx());else window.HUB_SITE_VIEW.leave();}
+  if(window.HUB_MODEL_VIEW){if(S.tab==="model"&&MODEL)window.HUB_MODEL_VIEW.mount(modelCtx());else window.HUB_MODEL_VIEW.leave();}
   runCalc();
 }
 
@@ -396,6 +486,10 @@ document.addEventListener("change",function(e){var id=e.target.id;if(e.target.cl
   if(id==="fst"){filt.st=e.target.value;$("main").innerHTML=vFindings();}
   if(id==="fcat"){filt.cat=e.target.value;$("main").innerHTML=vFindings();}
   if(id==="fsrc"){filt.src=e.target.value;$("main").innerHTML=vFindings();}
+  if(S.tab==="site"&&window.HUB_SITE_VIEW&&window.HUB_SITE_VIEW.onEvent(e.target)){render();return;}
+  if(S.tab==="model"&&window.HUB_MODEL_VIEW&&window.HUB_MODEL_VIEW.onEvent(e.target)){render();return;}
+  if(S.tab==="phases"&&e.target.hasAttribute&&e.target.hasAttribute("data-appr")&&window.HUB_PHASES_VIEW.onEvent(e.target,phCtx())){save();render();return;}
+  if(e.target.hasAttribute&&e.target.hasAttribute("data-revst")){S.reviews[e.target.getAttribute("data-revst")]=e.target.value;save();renderTabs();return;}
   if(id==="ckind"){corrKind=e.target.value;$("main").innerHTML=vCorr();}
   if(id==="projSel"){loadProject(e.target.value,PSEL.snap,true);docHist=null;render();}
 });
@@ -406,6 +500,12 @@ document.addEventListener("click",function(e){
   var hs0=t.closest("[data-hist]"); if(hs0){docHist=hs0.getAttribute("data-hist")||null;S.tab="documents";render();return;}
   var doc=t.closest("[data-doc]"); if(doc){filt={q:"",disc:"",st:"",cat:"",src:""};var dd=D(doc.getAttribute("data-doc"));filt.q=dd.title;S.tab="findings";save();render();return;}
   var gb=t.closest("[data-guide]"); if(gb){S.guide=gb.getAttribute("data-guide");save();render();$("main").scrollIntoView({block:"start"});return;}
+  if(S.tab==="site"&&t.closest("[data-sv]")&&window.HUB_SITE_VIEW.onEvent(t)){render();return;}
+  if(S.tab==="model"&&!t.closest("select,input")&&window.HUB_MODEL_VIEW.onEvent(t)){render();return;}
+  if(S.tab==="phases"&&!t.closest("select")&&window.HUB_PHASES_VIEW.onEvent(t,phCtx())){save();render();return;}
+  var sf=t.closest("[data-sitefeat]"); if(sf&&SITE){window.HUB_SITE_VIEW.focus(sf.getAttribute("data-sitefeat"));S.tab="site";save();render();$("main").scrollIntoView({block:"start"});return;}
+  var ld=t.closest("[data-libdisc]"); if(ld){var k=ld.getAttribute("data-libdisc");libOpen=libOpen===k?null:k;render();var ta=$("libc");if(ta)ta.focus();return;}
+  var la=t.closest("[data-libadd]"); if(la){var dk="doc:"+la.getAttribute("data-libadd"),lt=$("libc").value.trim();if(!lt)return;(S.comments[dk]=S.comments[dk]||[]).push({who:role().n,date:new Date().toISOString().slice(0,10),text:lt});save();render();return;}
   if(t.closest("#closeDr")){sel=null;render();return;}
   var v=t.closest("[data-v]"); if(v&&sel){var ff=F(sel),nv=v.getAttribute("data-v");ff.st=nv;if(nv==="unverified")delete ff.review;else ff.review={reason:"verified",by:role().n,date:new Date().toISOString().slice(0,10)};save();render();return;}
   var rj=t.closest("[data-rej]"); if(rj&&sel){var fr=F(sel);fr.st="rejected";fr.review={reason:rj.getAttribute("data-rej"),by:role().n,date:new Date().toISOString().slice(0,10)};save();render();return;}
