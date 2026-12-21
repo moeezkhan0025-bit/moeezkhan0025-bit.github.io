@@ -143,7 +143,7 @@ function vDocuments(){
 /* Library: every document in one place, with a clean copy to download for review, a blank comment sheet,
    a review status per report, a discussion thread per report, and the submittal templates. */
 var REVIEW_ST=["Not sent","Out for review","Comments back","Closed"], libOpen=null;
-function dl(f){return '<a class="btn dl" href="https://github.com/moeezkhan0025-bit/site-project-hub/raw/main/'+esc(f.path)+'" target="_blank" rel="noopener">'+esc(f.kind)+' <span class="fmt">'+esc(f.fmt)+'</span></a>';return '<a class="btn dl" href="'+esc(f.path)+'" download>'+esc(f.kind)+' <span class="fmt">'+esc(f.fmt)+'</span></a>';}
+function dl(f){return '<a class="btn dl" href="'+esc(f.path)+'" download>'+esc(f.kind)+' <span class="fmt">'+esc(f.fmt)+'</span></a>';}
 function vLibrary(){
   var h='<h2>Library</h2><p class="lead">Every document on the project in one place. Download a clean review copy for a party to mark up, with a blank comment sheet to return. Track where each review stands and discuss it here. Templates for the submittals that come next are below.</p>';
   h+='<h3 class="libh">Reports for review <span class="ct">Phase 0, due diligence</span></h3><div class="scroll"><table class="lib"><thead><tr><th>Code</th><th>Document</th><th>Review by</th><th>Downloads</th><th>Review status</th><th>Discussion</th></tr></thead><tbody>';

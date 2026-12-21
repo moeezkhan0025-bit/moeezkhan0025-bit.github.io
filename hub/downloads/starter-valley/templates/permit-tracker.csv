@@ -1,0 +1,20 @@
+id,approval,agency,level,template,applies_to_starter_valley,depends_on,status,submitted,agency_no,comments_received,resubmitted,approved,expires,owner,notes
+P01,Pre-development meeting,City planning / permitting centre,City,02,Yes,,Not started,,,,,,,,Confirms jurisdiction and the review path
+P02,Jurisdictional determination,USACE Galveston District,Federal,11,Yes,,Not started,,,,,,,,Approved JD on the isolated pond W-2
+P03,Phase II ESA,Environmental consultant,Private,"12, 19",Yes,,Not started,,,,,,,,REC-1 fuel tank; before closing
+P04,Utility availability / capacity reservation,City public works,City,03,Yes,P01,Not started,,,,,,,,LS-1 capacity is the question
+P05,Pipeline encroachment consent,Pipeline operator,Private,18,Yes,,Not started,,,,,,,,Easement B-10
+P06,Preliminary plat,Planning Commission,City,04,Yes,P01,Not started,,,,,,,,10 ft ROW dedication B-12
+P07,Drainage impact analysis,City public works + flood control district,City/County,06,Yes,P01,Not started,,,,,,,,0.50 ac-ft/ac detention; no net fill
+P08,Traffic / access review,City traffic engineering,City,09,Yes,P01,Not started,,,,,,,,Driveways on Valley Road
+P09,Floodplain development permit,City floodplain administrator,City,07,Yes,P07,Not started,,,,,,,,1.88 ac in zone AE
+P10,CLOMR / LOMR-F,FEMA,Federal,17,Maybe,P07,Not started,,,,,,,,Only if the mapped floodplain changes
+P11,Section 404 NWP + PCN,USACE Galveston District,Federal,11,Maybe,P02,Not started,,,,,,,,Only if jurisdictional waters are filled
+P12,Tree disposition plan,City urban forestry,City,08,Yes,P06,Not started,,,,,,,,Heritage oak T-001 decision
+P13,Civil plan set approval,City public works,City,,Yes,P06;P07;P04,Not started,,,,,,,,Paving storm water sanitary
+P14,SWPPP + TCEQ NOI,TCEQ + city MS4,State,10,Yes,P13,Not started,,,,,,,,More than 5 ac disturbed
+P15,Well plugging report,TDLR,State,"12, 19",Yes,,Not started,,,,,,,,AW-1
+P16,Septic abandonment,County / city OSSF program,County,"12, 19",Yes,,Not started,,,,,,,,SS-1
+P17,Texas811 locate,Texas811,State,18,Yes,P14,Not started,,,,,,,,Before any digging
+P18,Final plat recordation,Planning Commission + county clerk,City/County,04,Yes,P06;P13,Not started,,,,,,,,
+P19,Building permits,Houston Permitting Center,City,,Later,P18,Not started,,,,,,,,
